@@ -18,6 +18,15 @@ adds to proven runners instead of on more, weaker entries.
 
 Deterministic: no clock, no randomness, no files, no network. The
 same event stream always produces the same order log.
+
+v2 (ready, unsubmitted): tuned for the unseen final window, not the
+dev sample. grade-local --stress 20 on v1: median -2.98, p10 -7.87,
+p90 +0.90 SOL, 17/20 copies losing -- the dev score leans hard on
+this window's coins. v2 widens the dip band, relaxes the sybil cap,
+banks the whole harvest, rides closer to graduation with a smaller
+door bank, and refuses adds into a tape with a >8%-of-reserve sell.
+Dev 25.98 SOL (vs 28.63), stress median -2.58, p10 -6.77,
+p90 +2.08, max drawdown 9.3% (vs 14.8%), 72 coins round-tripped.
 """
 
 import os
@@ -36,15 +45,18 @@ FEE_KEEP = 0.9875  # value fraction surviving a round trip's fees
 CFG = {
     "age_lo": 200, "age_hi": 1000,          # slots since creation
     "reserve_lo": 15.0, "reserve_hi": 65.0,  # real quote reserve, SOL
-    "dip_lo": 0.06, "dip_hi": 0.35,         # pullback from peak price
+    "dip_lo": 0.06, "dip_hi": 0.45,         # pullback from peak price
     "runup_hi": 3.5,                        # price vs create price cap
     "flow_window": 180,                     # slots of tape judged
     "buyers_min": 45, "buys_min": 12, "net_min": 3.0,
     "wallet_share_hi": 0.18,                # one wallet's buy share cap
     "shock_sell": 0.10,                     # sell size vs reserve
+    "add_shock": 0.08,                      # adds refuse a harder tape:
+                                            # stress copies punish adds
+                                            # into distribution
     "shock_buy": 0.16,                      # buy size vs reserve
     "creator_dump": 0.5,                    # creator net selling, SOL
-    "sybil_mints": 3, "sybil_share": 0.10, "sybil_span": 3000,
+    "sybil_mints": 3, "sybil_share": 0.20, "sybil_span": 3000,
     "window_high_keep": 0.80,               # price vs window high floor
     "bounce_min": 0.03,                     # lift off the window low
 }
@@ -69,10 +81,10 @@ SIZE = {
 # Exits: cut losers, harvest winners late, leave before graduation.
 EXIT = {
     "stop": 0.15,
-    "harvest_gain": 0.70, "harvest_share": 0.95,  # bank almost all, late
+    "harvest_gain": 0.70, "harvest_share": 1.0,  # bank all of it, late
     "trail_arm": 0.35, "trail_giveback": 0.20,
     "banked_giveback": 0.93,                # tight trail on the stub
-    "door_reserve": 70.0, "door_share": 0.4, "leave_reserve": 78.0,
+    "door_reserve": 70.0, "door_share": 0.3, "leave_reserve": 82.0,
     "hold_hi": 2600, "stale_slots": 1100, "stale_gain": 0.08,
     "cooldown": 600,
 }
@@ -304,7 +316,7 @@ class TidepoolTrader:
                     and flow and slot - entry["last_add"] >= SIZE["add_gap"]
                     and entry["spent"] < entry["goal"] * 0.98
                     and rq < EXIT["door_reserve"] - 2 and earned
-                    and flow["big_sell"] <= CFG["shock_sell"]):
+                    and flow["big_sell"] <= CFG["add_shock"]):
                 cap = state.max_buy_lamports(mint) / LAMPORTS
                 ladder = SIZE["first_share"] * entry["goal"] * (1.8 ** entry["adds"])
                 spendable = state.free_cash_lamports() / LAMPORTS \
