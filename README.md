@@ -1,0 +1,85 @@
+# pump-fun-free-paper-replay
+
+[![make.fun · u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750](https://make.fun/badge/u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750.svg)](https://make.fun/bounty/u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750)
+[![rank](https://make.fun/badge/u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750/vivekanope123/pump-fun-free-paper-replay/rank.svg)](https://make.fun/bounty/u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750)
+[![reward](https://make.fun/badge/u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750/vivekanope123/pump-fun-free-paper-replay/reward.svg)](https://make.fun/bounty/u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750)
+
+Deterministic paper-trading bot for make.fun's Pump.fun 6h Free Paper
+Replay (`pumpfun-replay/v2`). It manages 10 SOL of paper money across
+a bonding-curve replay and is ranked by net PnL after fees, subject
+to the minimum bar (round trips of at least 0.01 SOL on at least 20
+coins, maximum drawdown at most 50%). No real funds are traded.
+
+## Strategy
+
+- **Pullback survivors only.** Entries are young coins (200–1000 slots
+  old) already carrying 15–65 SOL of real reserve, trading at most
+  ~3.5x their create price, and dipped 6–35% from their peak — while
+  demand keeps arriving: 45+ distinct buyers and 3+ SOL net inflow
+  over the last 180 slots, no wallet over 18% of buy volume, no recent
+  shock sell, creator not dumping, and price still within 20% of the
+  window high. A cross-coin sybil shield rejects coins where over 10%
+  of buy volume comes from wallets that bought 3+ other mints in the
+  last 3000 slots: coordinated wallets spraying launches are one
+  actor, not broad demand.
+- **Proof-gated pyramid.** The first buy is a full size-cap tranche
+  (1% of real reserve); each add is another cap tranche, at most one
+  per slot, up to 16 adds, five positions at most. Three add tiers:
+  the first five adds (fast build) need only a non-falling price with
+  net inflow, so a proven entry reaches real size before the run;
+  later adds need price at least 1% above the last buy with flow
+  still net positive; once a position is up over 5% (an earned-size
+  proven runner), adds ride a deeper dip — up to 8% below the last
+  buy while inflow stays net positive and buyers still arrive. Size
+  is earned by proof, not chased: losers stay small, runners compound
+  as reserve and cap grow.
+- **Reserve after early gains.** The uncommitted cash floor is 10% of
+  equity until equity passes 18 SOL, then rises to 45%, so a late
+  drawdown cannot hand the first gains back. In dev replay the floor
+  never binds (cash sits mostly idle and the per-order cap binds
+  first), so the protection costs nothing there; it is insurance for
+  the unseen final window. A circuit breaker also scales new stakes
+  to 45% while equity sits 28% below its peak.
+- **Late-harvest exits.** Stop at −15% of cost; bank 95% only at +70%
+  (banking smaller tranches earlier truncated the winners in replay),
+  then the stub rides a tight 7% giveback trail from peak value so a
+  banked winner cannot round-trip. Before banking, a 20% trailing
+  stop arms once up 35%. Bank 40% at the graduation door (70 SOL real
+  reserve) and ride the rest to a full exit at 78 SOL before
+  completion. Shock-sell and shock-buy exits flee hostile flow (one
+  buy over 16% of reserve while above water: sell into that inflow),
+  and stale/time exits keep the five slots recycling.
+- **Guardrail probes.** Tiny 0.021 SOL round trips on liquid curves
+  keep the 20-coin minimum-bar pace when the selective main lane is
+  quiet.
+
+## Verification
+
+Built in two writing steps with `grade-local` (process driver,
+Python 3.13) between them on this bounty's kit dev window. The first
+pass (7% runner dip tolerance, 90% harvest) graded **+28.63 SOL,
+14.9% max drawdown, 418 fills, 99 round trips over 71 coins,
+guardrail-compliant**. Widening the proven-runner dip tolerance to
+8%, raising the late harvest to 95%, and adding the
+reserve-after-gains cash floor lifted it to **+28.68 SOL on
+grade-local (14.8% max drawdown, 419 fills, 99 round trips over 71
+coins, guardrail-compliant; +28.90 SOL in the local replay sim)**,
+profitable in every dev quarter (+6.94 / +5.68 / +5.61 / +10.67 SOL),
+with wide margin inside both guardrails.
+
+The hyperactive lane was investigated before settling: the dev
+leaders reach 1700+ fills over 160+ mints, but in simulation
+loosening the entry gate lost money (fully loosened: −3.15 SOL at
+65% drawdown), frequent small adds reached 1320 fills at 12.9%
+drawdown but earned only +19.21 SOL, smaller initial probes across
+more mints and rapid recycling all scored below the selective
+pyramid, and the reserve-after-gains floor was dev-neutral. Entry
+quality, not activity, is the binding constraint: order size is
+already at the 1%-of-reserve cap and cash sits mostly idle.
+
+## Run it
+
+The grader runs `python3 -P -s main.py` (Python 3.13) speaking
+`agent-fun/replay/v2` on stdin/stdout. `vendor/makefun_bot.py` is the
+kit SDK shim; all strategy logic is in `main.py`. Deterministic: no
+clock, no randomness, no environment reads, no network.
