@@ -67,6 +67,18 @@ coins, guardrail-compliant; +28.90 SOL in the local replay sim)**,
 profitable in every dev quarter (+6.94 / +5.68 / +5.61 / +10.67 SOL),
 with wide margin inside both guardrails.
 
+v2 retunes for the unseen final window rather than the dev sample.
+`grade-local --stress 20` on v1: median −2.98, p10 −7.87, p90 +0.90
+SOL, 17 of 20 rebuilt copies losing — the dev score leans on this
+window's coins. v2 (wider dip band, relaxed sybil cap, full harvest
+bank, smaller door bank, ride to 82 SOL reserve, adds refused into a
+tape with a >8%-of-reserve sell) grades **+25.98 SOL dev, 9.3% max
+drawdown, 372 fills, 103 round trips over 72 coins**, with stress
+median **−2.58**, p10 **−6.77**, p90 **+2.08** SOL — better than v1
+at every stress percentile, at a deliberate dev cost. A dev-maxed
+variant (+29.87 dev) was rejected: its stress median was worse
+(−3.43).
+
 The hyperactive lane was investigated before settling: the dev
 leaders reach 1700+ fills over 160+ mints, but in simulation
 loosening the entry gate lost money (fully loosened: −3.15 SOL at
