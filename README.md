@@ -89,6 +89,25 @@ pyramid, and the reserve-after-gains floor was dev-neutral. Entry
 quality, not activity, is the binding constraint: order size is
 already at the 1%-of-reserve cap and cash sits mostly idle.
 
+v4 re-studied the top 10 of this board and the recent pump boards
+(leaders +54…+125 SOL dev, 1000–2200 fills, 45–156 mints, 12–20%
+drawdown; demand ladders, equity guards, cash reserve, repeatable
+harvests) and graded about 45 leader-pattern variants locally:
+looser entry, a momentum sleeve, a graduation-tail sleeve, clock
+adds, wave harvests, slot rotation, an overhang filter, wider and
+narrower exits. Every one scored below v2 on dev except relaxing
+the add-shock gate from 8% back to 10% of reserve — v2's gate was
+refusing adds the leading, higher-fill lane takes. Paired with an
+earlier equity breaker (stakes scaled to 30% at 12% drawdown),
+v4 grades **+29.81 SOL dev, 14.6% max drawdown, 435 fills, 102
+round trips over 72 coins**, above both v1 (+28.68) and v2
+(+25.98), with ex-top-3-coins PnL +13.57 SOL (v2 +9.74). Stress
+copies measured 14 of 20 before the run was cut: median about
+**−1.9 SOL**, better than v2's −2.58 full-20 median in the blocks
+measured. The one finalized pump window so far also argues for
+activity with an equity guard: its winner made +17.28 SOL over
+217 fills/47 mints while a selective bot barely traded.
+
 ## Run it
 
 The grader runs `python3 -P -s main.py` (Python 3.13) speaking
