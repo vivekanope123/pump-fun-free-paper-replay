@@ -27,6 +27,23 @@ banks the whole harvest, rides closer to graduation with a smaller
 door bank, and refuses adds into a tape with a >8%-of-reserve sell.
 Dev 25.98 SOL (vs 28.63), stress median -2.58, p10 -6.77,
 p90 +2.08, max drawdown 9.3% (vs 14.8%), 72 coins round-tripped.
+
+v4: built after studying the top 10 of this and the recent pump
+boards (leaders +54..+125 SOL dev, 1000-2200 fills, 45-156 mints,
+DD 12-20%; titles converge on demand ladders, equity guards, cash
+reserve, repeatable harvests). About 45 leader-pattern variants were
+graded locally -- looser entry, momentum sleeve, grad-tail sleeve,
+clock adds, wave harvests, rotation, overhang filter, wider/narrower
+exits -- and every one scored below v2 on dev except relaxing the
+add-shock gate back to 10% of reserve, which the leaders' higher
+fill counts pointed at: v2's 8% gate was refusing adds the winning
+lane takes. Paired with a much earlier equity breaker (scale stakes
+to 30% at 12% drawdown, the leaders' equity-guard pattern), dev
+rises to +29.81 SOL at 435 fills, above both v1 (+28.68) and v2
+(+25.98); drawdown 14.6% (v2 9.3%, v1 14.8%). Stress copies
+(14 of 20 graded before the run was cut): median about -1.9 SOL,
+better than v2's -2.58 full-20 median, so the dev gain did not come
+with worse stress behaviour in the blocks measured.
 """
 
 import os
@@ -51,9 +68,9 @@ CFG = {
     "buyers_min": 45, "buys_min": 12, "net_min": 3.0,
     "wallet_share_hi": 0.18,                # one wallet's buy share cap
     "shock_sell": 0.10,                     # sell size vs reserve
-    "add_shock": 0.08,                      # adds refuse a harder tape:
-                                            # stress copies punish adds
-                                            # into distribution
+    "add_shock": 0.10,                      # adds refuse a harder tape;
+                                            # 0.08 (v2) refused adds the
+                                            # leading lane takes (v4)
     "shock_buy": 0.16,                      # buy size vs reserve
     "creator_dump": 0.5,                    # creator net selling, SOL
     "sybil_mints": 3, "sybil_share": 0.20, "sybil_span": 3000,
@@ -92,7 +109,7 @@ EXIT = {
 # Guardrail probes and the equity breaker.
 GUARD = {
     "probe_lamports": 21_000_000, "probe_pace": 26,
-    "breaker_dd": 0.28, "breaker_scale": 0.45,
+    "breaker_dd": 0.12, "breaker_scale": 0.30,  # equity guard (v4)
 }
 TAPE_KEEP = 1400  # slots of per-mint tape retained
 
