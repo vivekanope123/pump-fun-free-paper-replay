@@ -80,7 +80,7 @@ CFG = {
 
 # Sizing: cap-sized tranches, earned by proof, at most five positions.
 SIZE = {
-    "stake_mult": 1.5, "stake_cap": 25.0,   # per-position goal, SOL
+    "stake_mult": 1.6, "stake_cap": 25.0,   # per-position goal, SOL
     "first_share": 0.06,
     "step_up": 0.01, "add_gap": 1, "adds_hi": 16,
     "fast_adds": 5,                         # opening adds: flow suffices
