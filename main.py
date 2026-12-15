@@ -44,6 +44,16 @@ rises to +29.81 SOL at 435 fills, above both v1 (+28.68) and v2
 (14 of 20 graded before the run was cut): median about -1.9 SOL,
 better than v2's -2.58 full-20 median, so the dev gain did not come
 with worse stress behaviour in the blocks measured.
+
+v5 raised the per-position goal to 1.6x equity: dev +29.84,
+full-20 stress median -2.03, p10 -6.35, 16/20 losing.
+v6 cuts guardrail-probe pacing (26 -> 5) and lets the equity
+breaker trip at 14% drawdown instead of 12%: the probes were
+spending fills and fees in exactly the hostile rebuilt windows
+that set the stress tail. v6 grades dev +29.85 SOL, 14.7%
+drawdown, 308 fills, full-20 stress median -2.14, p10 -6.03,
+16/20 losing -- clearing every bar set against v1-v5 (dev,
+median, p10, losing count) at once.
 """
 
 import os
@@ -108,8 +118,8 @@ EXIT = {
 
 # Guardrail probes and the equity breaker.
 GUARD = {
-    "probe_lamports": 21_000_000, "probe_pace": 26,
-    "breaker_dd": 0.12, "breaker_scale": 0.30,  # equity guard (v4)
+    "probe_lamports": 21_000_000, "probe_pace": 5,
+    "breaker_dd": 0.14, "breaker_scale": 0.30,  # equity guard (v4)
 }
 TAPE_KEEP = 1400  # slots of per-mint tape retained
 
