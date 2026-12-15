@@ -108,6 +108,21 @@ measured. The one finalized pump window so far also argues for
 activity with an equity guard: its winner made +17.28 SOL over
 217 fills/47 mints while a selective bot barely traded.
 
+v5 ran a long build loop (about 400 variants: entry/exit/sizing
+coordinate descent, structural lanes — flow-only adds, harvest
+ladders, door sleeve, watchlist rescan, dip adds — and a 160-point
+random search; every structural lane and random point scored below
+the tuned pyramid). Full-20 stress then corrected the v4 partial
+reading: v4 full stress is median **−2.69**, p10 −6.26, 17/20
+losing. The one change that improved dev and stress together was
+raising the per-position goal from 1.5x to 1.6x equity: v5 grades
+**+29.84 SOL dev, 14.6% max drawdown, 436 fills**, ex-top-3
++13.60, with full-20 stress median **−2.03**, p10 −6.35, 16/20
+losing — better than v4 on dev, median and losing count, and
+better than v2's −2.58 median at far higher dev. Larger goals
+(2x–4x) kept dev near +29.87 but pushed stress median to
+−2.68…−4.01, so they were rejected.
+
 ## Run it
 
 The grader runs `python3 -P -s main.py` (Python 3.13) speaking
