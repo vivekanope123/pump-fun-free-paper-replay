@@ -123,6 +123,19 @@ better than v2's −2.58 median at far higher dev. Larger goals
 (2x–4x) kept dev near +29.87 but pushed stress median to
 −2.68…−4.01, so they were rejected.
 
+v6 continued the loop (76 single-parameter variants graded on dev,
+then full-20 stress on the dev-identical/high set, plus a sim
+search that found probe pacing as the one real lever). Cutting
+guardrail-probe pacing from 26 to 5 and tripping the equity
+breaker at 14% drawdown instead of 12% grades **+29.85 SOL dev,
+14.7% max drawdown, 308 fills**, with full-20 stress median
+**−2.14**, p10 **−6.03**, 16/20 losing — the first variant to
+clear every bar set against v1–v5 at once (dev > +29.81, median
+> −2.58, p10 ≥ −6.26, losing ≤ 16/20). The probes had been
+spending fills in exactly the hostile rebuilt windows that set
+the stress tail; the main lane alone still round-trips far more
+than the 20-coin guardrail bar.
+
 ## Run it
 
 The grader runs `python3 -P -s main.py` (Python 3.13) speaking
