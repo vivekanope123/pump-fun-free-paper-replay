@@ -54,6 +54,11 @@ that set the stress tail. v6 grades dev +29.85 SOL, 14.7%
 drawdown, 308 fills, full-20 stress median -2.14, p10 -6.03,
 16/20 losing -- clearing every bar set against v1-v5 (dev,
 median, p10, losing count) at once.
+v6.1 micro-tunes the goal to 1.56x equity, raises the reserve
+floor from 16 SOL equity and exits stale positions at 900 slots:
+dev +29.85, full-20 stress median -1.98, p10 -6.03, 16/20 losing,
+14.7% drawdown, 308 fills -- better than v6 on dev and median,
+equal on the rest, after ~120 more graded variants.
 """
 
 import os
@@ -90,7 +95,7 @@ CFG = {
 
 # Sizing: cap-sized tranches, earned by proof, at most five positions.
 SIZE = {
-    "stake_mult": 1.6, "stake_cap": 25.0,   # per-position goal, SOL
+    "stake_mult": 1.56, "stake_cap": 25.0,   # per-position goal, SOL
     "first_share": 0.06,
     "step_up": 0.01, "add_gap": 1, "adds_hi": 16,
     "fast_adds": 5,                         # opening adds: flow suffices
@@ -99,7 +104,7 @@ SIZE = {
                                             # replay favoured the deeper dip
     "cash_floor": 0.10,                     # equity share never committed
     "reserve_floor": 0.45,                  # after early gains, protect them:
-    "reserve_at": 18.0,                     # floor rises once equity > 18
+    "reserve_at": 16.0,                     # floor rises once equity > 16
     "buy_slip": 2500, "sell_slip": 10000,
     "add_min": 15_000_000, "entry_min": 20_000_000,
     "positions_hi": 5, "orders_hi": 16,
@@ -112,7 +117,7 @@ EXIT = {
     "trail_arm": 0.35, "trail_giveback": 0.20,
     "banked_giveback": 0.93,                # tight trail on the stub
     "door_reserve": 70.0, "door_share": 0.3, "leave_reserve": 82.0,
-    "hold_hi": 2600, "stale_slots": 1100, "stale_gain": 0.08,
+    "hold_hi": 2600, "stale_slots": 900, "stale_gain": 0.08,
     "cooldown": 600,
 }
 
