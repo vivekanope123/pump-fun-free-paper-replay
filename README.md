@@ -136,6 +136,18 @@ spending fills in exactly the hostile rebuilt windows that set
 the stress tail; the main lane alone still round-trips far more
 than the 20-coin guardrail bar.
 
+v6.1 is the final micro-tune of the loop (stake goal 1.56x equity,
+reserve floor rising from 16 SOL equity, stale exit at 900 slots):
+dev **+29.85 SOL, 14.7% max drawdown, 308 fills**, full-20 stress
+median **-1.98**, p10 **-6.03**, 16/20 losing -- better than v6 on
+dev and stress median, equal on p10, drawdown and losing count.
+Roughly 120 further variants (breaker scale, entry age, dip band,
+wallet-share cap, probe pace, harvest and runner-dip micro-tunes)
+were graded and stress-tested in this round; none beat v6.1
+combined, and the stretch targets (dev 40, median -1.8, DD 10%,
+p10 -5.5) proved unreachable in this parameter space -- dev 40
+would need the hyperactive lane that loses money in stress.
+
 ## Run it
 
 The grader runs `python3 -P -s main.py` (Python 3.13) speaking
